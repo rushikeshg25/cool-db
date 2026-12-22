@@ -1,8 +1,8 @@
 # CoolDB
 
 [![Test](https://github.com/rushikeshg25/cool-db/actions/workflows/test.yml/badge.svg)](https://github.com/rushikeshg25/cool-db/actions/workflows/test.yml)
-[![Go Version](https://img.shields.io/badge/Go-1.23.5-blue.svg)](https://go.dev/)
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.3-black.svg)](https://nextjs.org/)
+[![Go Version](https://img.shields.io/badge/Go-1.26.0-blue.svg)](https://go.dev/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black.svg)](https://nextjs.org/)
 
 CoolDB is a compact SQL database implemented in Go. It combines a persistent database engine, a gRPC server, an interactive shell, a scriptable command-line client, and a local Next.js query studio in one repository.
 
@@ -68,7 +68,7 @@ The gRPC path is the primary client interface. The HTTP bridge exists only for t
 
 The core database requires:
 
-- Go 1.23.5 or newer
+- Go 1.26.0 or newer
 - Make
 - Git
 
