@@ -45,14 +45,14 @@ func newShellCommand(connectClient clientConnector, newInput inputFactory) *cobr
 			if err != nil {
 				return err
 			}
-			defer databaseClient.Close()
+			defer func() { _ = databaseClient.Close() }()
 
 			prompt := fmt.Sprintf("cool@%s:%d> ", connection.host, connection.port)
 			input, err := newInput(prompt)
 			if err != nil {
 				return err
 			}
-			defer input.Close()
+			defer func() { _ = input.Close() }()
 
 			return (shell.Runner{
 				Executor: databaseClient,
@@ -81,14 +81,13 @@ func newExecCommand(connectClient clientConnector) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer databaseClient.Close()
+			defer func() { _ = databaseClient.Close() }()
 
 			result, err := databaseClient.Execute(command.Context(), query)
 			if err != nil {
 				return err
 			}
-			shell.RenderResult(command.OutOrStdout(), result)
-			return nil
+			return shell.RenderResult(command.OutOrStdout(), result)
 		},
 	}
 	connection.bind(command)

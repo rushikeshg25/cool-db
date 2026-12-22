@@ -26,31 +26,32 @@ func (r Result) Format() string {
 	}
 
 	var output bytes.Buffer
+	// The underlying bytes.Buffer cannot return a write error.
 	w := tabwriter.NewWriter(&output, 0, 4, 2, ' ', 0)
 	for index, column := range r.Columns {
 		if index > 0 {
-			fmt.Fprint(w, "\t")
+			_, _ = fmt.Fprint(w, "\t")
 		}
-		fmt.Fprint(w, column)
+		_, _ = fmt.Fprint(w, column)
 	}
-	fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w)
 	for index := range r.Columns {
 		if index > 0 {
-			fmt.Fprint(w, "\t")
+			_, _ = fmt.Fprint(w, "\t")
 		}
-		fmt.Fprint(w, "---")
+		_, _ = fmt.Fprint(w, "---")
 	}
-	fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w)
 	for _, row := range r.Rows {
 		for index, value := range row {
 			if index > 0 {
-				fmt.Fprint(w, "\t")
+				_, _ = fmt.Fprint(w, "\t")
 			}
-			fmt.Fprint(w, value.String())
+			_, _ = fmt.Fprint(w, value.String())
 		}
-		fmt.Fprintln(w)
+		_, _ = fmt.Fprintln(w)
 	}
-	fmt.Fprintf(w, "(%d row(s))\n", len(r.Rows))
+	_, _ = fmt.Fprintf(w, "(%d row(s))\n", len(r.Rows))
 	_ = w.Flush()
 	return output.String()
 }

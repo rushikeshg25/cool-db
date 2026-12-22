@@ -93,8 +93,21 @@ func TestRunnerContinuesAfterInterruptedInput(t *testing.T) {
 
 func TestRenderResultPreservesExistingNewline(t *testing.T) {
 	var output bytes.Buffer
-	RenderResult(&output, client.Result{Text: "row\n"})
+	if err := RenderResult(&output, client.Result{Text: "row\n"}); err != nil {
+		t.Fatal(err)
+	}
 	if got, want := output.String(), "row\n"; got != want {
 		t.Errorf("output = %q, want %q", got, want)
+	}
+}
+
+func TestRenderWriteErrors(t *testing.T) {
+	reader, writer := io.Pipe()
+	_ = reader.Close()
+	if err := RenderResult(writer, client.Result{Text: "row"}); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("result write: %v", err)
+	}
+	if err := RenderError(writer, errors.New("query failed")); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("error write: %v", err)
 	}
 }
