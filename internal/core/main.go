@@ -42,7 +42,7 @@ func BindAndListen(ctx context.Context, s *CoreServer) error {
 	if err != nil {
 		return fmt.Errorf("failed to start TCP server: %w", err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 
 	grpcServer := grpc.NewServer()
 	wire.RegisterWireServiceServer(grpcServer, &CoreServerGRPC{executor: s.database})

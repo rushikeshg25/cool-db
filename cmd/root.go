@@ -80,8 +80,9 @@ func newVersionCommand() *cobra.Command {
 		Use:   "version",
 		Short: "Print the CoolDB version",
 		Args:  cobra.NoArgs,
-		Run: func(command *cobra.Command, args []string) {
-			fmt.Fprintf(command.OutOrStdout(), "CoolDB %s (built %s)\n", Version, BuildTime)
+		RunE: func(command *cobra.Command, args []string) error {
+			_, err := fmt.Fprintf(command.OutOrStdout(), "CoolDB %s (built %s)\n", Version, BuildTime)
+			return err
 		},
 	}
 }

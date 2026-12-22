@@ -20,7 +20,7 @@ func loadState(path string) (databaseState, error) {
 	if err != nil {
 		return databaseState{}, wrapError(CodeStorage, err, "could not open database %q", path)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	decoder := json.NewDecoder(file)
 	decoder.DisallowUnknownFields()
@@ -182,7 +182,7 @@ func syncDirectory(directory string) {
 		slog.Warn("could not open database directory to sync", "directory", directory, "error", err)
 		return
 	}
-	defer directoryFile.Close()
+	defer func() { _ = directoryFile.Close() }()
 	if err := directoryFile.Sync(); err != nil {
 		slog.Warn("could not sync database directory", "directory", directory, "error", err)
 	}

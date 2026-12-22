@@ -92,34 +92,42 @@ func (r Runner) Run(ctx context.Context) error {
 		case InputExit:
 			return nil
 		case InputMetaCommand:
-			fmt.Fprintf(r.Errors, "ERR unknown meta-command %q\n", input.Text)
+			if _, err := fmt.Fprintf(r.Errors, "ERR unknown meta-command %q\n", input.Text); err != nil {
+				return err
+			}
 			continue
 		case InputQuery:
 			queryContext, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 			result, err := r.Executor.Execute(queryContext, input.Text)
 			stop()
 			if err != nil {
-				RenderError(r.Errors, err)
+				if writeErr := RenderError(r.Errors, err); writeErr != nil {
+					return writeErr
+				}
 				continue
 			}
-			RenderResult(r.Output, result)
+			if err := RenderResult(r.Output, result); err != nil {
+				return err
+			}
 		}
 	}
 }
 
-func RenderResult(writer io.Writer, result client.Result) {
+func RenderResult(writer io.Writer, result client.Result) error {
 	if writer == nil || result.Text == "" {
-		return
+		return nil
 	}
-	fmt.Fprint(writer, result.Text)
 	if !strings.HasSuffix(result.Text, "\n") {
-		fmt.Fprintln(writer)
+		result.Text += "\n"
 	}
+	_, err := io.WriteString(writer, result.Text)
+	return err
 }
 
-func RenderError(writer io.Writer, err error) {
+func RenderError(writer io.Writer, err error) error {
 	if writer == nil || err == nil {
-		return
+		return nil
 	}
-	fmt.Fprintf(writer, "ERR %s\n", err)
+	_, writeErr := fmt.Fprintf(writer, "ERR %s\n", err)
+	return writeErr
 }

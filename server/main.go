@@ -131,7 +131,7 @@ func normalizeHTTPError(err error) error {
 }
 
 func printBanner(writer io.Writer) {
-	fmt.Fprint(writer, `
+	_, _ = fmt.Fprint(writer, `
  ██████╗ ██████╗  ██████╗ ██╗     ██████╗ ██████╗
 ██╔════╝██╔═══██╗██╔═══██╗██║     ██╔══██╗██╔══██╗
 ██║     ██║   ██║██║   ██║██║     ██║  ██║██████╔╝
